@@ -1,0 +1,14 @@
+# Dataset (OpenNeuro ds005408, ~40 GB) and everything generated inside it
+# (eelbrain cache, predictors, bad-channel files in derivatives/)
+ds005408.nosync/
+ds005408/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
