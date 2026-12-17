@@ -83,6 +83,11 @@ class PeakySNR(Pipeline):
         'backward': Boosting(error='l2', basis=False, partitions=-5, selective_stopping=1, backward=True),
     }
 
+    # always read the file columns as text: in a run where a column is all n/a
+    # (e.g. no click trials in run-02), it would otherwise be read as numbers,
+    # and runs with different types can't be combined
+    event_factors = ['file_clicks', *STORY_COLUMNS]
+
     def label_events(self, data):
         # Talker slots: the stories presented in each trial, in story order
         stories = [[stimulus_name(data[i, column]) for column in STORY_COLUMNS] for i in range(data.n_cases)]
@@ -98,6 +103,12 @@ class PeakySNR(Pipeline):
         'snr0': SecondaryEpoch('speech', "snr == '0 dB'"),
         'snr-3': SecondaryEpoch('speech', "snr == '-3 dB'"),
         'snr-6': SecondaryEpoch('speech', "snr == '-6 dB'"),
+    }
+
+    groups = {
+        # all subjects except 23: its run-01 has only 8 click trials, and
+        # eelbrain can't yet combine runs when one run has no speech trials
+        'no23': SubGroup('all', ['23']),
     }
 
     # Default stimulus column for model terms without an explicit ``column~`` prefix
